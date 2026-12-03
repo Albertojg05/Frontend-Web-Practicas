@@ -12,8 +12,8 @@ export class ClasesService {
     private readonly repo: ClaseRepository,
   ) {}
 
-  listar(): Promise<Clase[]> {
-    return this.repo.listar();
+  listar(q?: string): Promise<Clase[]> {
+    return this.repo.listar(q);
   }
 
   buscar(id: number): Promise<Clase | null> {

@@ -67,3 +67,40 @@ POST {{host}}/auth/registro
 Content-Type: application/json
 
 { "nombre": "", "correo": "malo", "password": "123" }
+
+### ===================== Unidad IV =====================
+
+### 12. Buscar por nombre (publico)  ->  200, solo "Yoga y movilidad"
+GET {{host}}/clases?q=yoga
+
+### 13. Login del administrador
+# @name loginAdmin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "correo": "admin@itson.mx", "password": "gimnasio2026" }
+
+###
+@tokenAdmin = {{loginAdmin.response.body.data.access_token}}
+
+### 14. Crear clase con datos malos  ->  400 con los mensajes en espanol
+POST {{host}}/clases
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{ "nombre": "", "categoria": "baile", "descripcion": "x", "duracionMin": 5, "imagen": "/img/clase-01.jpg" }
+
+### 15. Crear clase bien  ->  201
+POST {{host}}/clases
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{ "nombre": "Box funcional", "categoria": "cardio", "descripcion": "Golpeo y desplazamientos.", "duracionMin": 45, "imagen": "/img/clase-02.jpg" }
+
+### 16. Crear clase con el token de Karla (miembro)  ->  403
+POST {{host}}/clases
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "No deberia", "categoria": "cardio", "descripcion": "x", "duracionMin": 30, "imagen": "/img/clase-01.jpg" }
+

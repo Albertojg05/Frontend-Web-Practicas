@@ -5,6 +5,9 @@ Unidad II (NestJS 11 + Prisma 7 + MySQL, con JWT y roles de la Práctica 10). Se
 cuatro ajustes para que el frontend tenga lo que necesita: imágenes de las clases, registro
 que crea al miembro, «mis inscripciones» e inscribirse sin mandar el `miembroId`.
 
+En la **Unidad IV** (Angular, Prácticas 19 a 23) y la **Unidad V** (móvil, 24 a 26) se usa esta
+misma API con cuatro ajustes más; están en la sección «Cambios de la Unidad IV» al final.
+
 ---
 
 ## Requisitos
@@ -127,3 +130,37 @@ gimnasio-backend/
     ├── comun/         filtro de dominio, interceptores (logging y sobre), middleware
     └── prisma/        PrismaService
 ```
+
+---
+
+## Cambios de la Unidad IV
+
+Para el panel de administración en Angular y las apps móviles. Si ya tienes la API corriendo,
+basta con `git pull`, `npm install` y reiniciar; **no hay migración nueva**.
+
+| Cambio | Para qué |
+|---|---|
+| `POST`, `PATCH` y `DELETE /clases` sólo con rol **admin** | El catálogo lo administra el panel de Angular (Práctica 21 y 22). Un miembro recibe 403 |
+| `GET /clases?q=yoga` busca por nombre | El buscador con RxJS de la Práctica 23 |
+| `RETARDO_MS` en el `.env` | Hace lenta cada respuesta a propósito, para ver en la pestaña Red cómo `switchMap` cancela las peticiones viejas (Práctica 23) |
+| CORS para `localhost:4200`, `4173` y `8081` | Angular (`ng serve`), la PWA (`npm run preview`) y Expo en el navegador |
+| Escucha en `0.0.0.0` | Para que el celular, en la misma red, llegue a la API con la IP de tu PC (Práctica 25) |
+| Mensajes de validación en español | El formulario de la Práctica 22 los muestra tal cual |
+
+### Rutas nuevas o que cambiaron
+
+| Método y ruta | Quién | Qué regresa |
+|---|---|---|
+| `GET /clases?q=texto` | cualquiera | Las clases cuyo nombre contiene el texto |
+| `POST /clases` | admin | 201 con la clase creada |
+| `PATCH /clases/:id` | admin | La clase con los cambios |
+| `DELETE /clases/:id` | admin | La clase borrada (se van con ella sus horarios e inscripciones) |
+
+| Código | Cuándo | `message` |
+|---|---|---|
+| 400 | Crear o editar con datos malos | Un arreglo: `["El nombre es obligatorio", "La duración mínima es de 10 minutos"]` |
+| 403 | Un miembro o entrenador quiere crear, editar o borrar | `Esta operacion requiere el rol: admin` |
+
+> Para la demostración de la Práctica 23 pon `RETARDO_MS=600` en el `.env` y reinicia. Quítalo
+> al terminar: hace lento **todo**, incluso el login.
+

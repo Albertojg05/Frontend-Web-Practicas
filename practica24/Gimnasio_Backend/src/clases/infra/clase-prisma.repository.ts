@@ -10,8 +10,13 @@ import { PrismaService } from '../../prisma/prisma.service';
 export class ClasePrismaRepository implements ClaseRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  listar(): Promise<Clase[]> {
-    return this.prisma.clase.findMany();
+  // q (Unidad IV, buscador): filtra por nombre EN LA BASE, no en el cliente.
+  // En MySQL, contains no distingue mayusculas con la collation por omision.
+  listar(q?: string): Promise<Clase[]> {
+    return this.prisma.clase.findMany({
+      where: q ? { nombre: { contains: q } } : undefined,
+      orderBy: { id: 'asc' },
+    });
   }
 
   buscarPorId(id: number): Promise<Clase | null> {
