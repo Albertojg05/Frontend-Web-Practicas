@@ -35,12 +35,34 @@ export default function PaginaClase() {
     try {
       await inscribirse(horarioId);
       setAviso({ tipo: 'exito', texto: '¡Listo! Ya estás inscrito. Lo verás en Mis inscripciones.' });
+      navigator.vibrate?.(80);
       reintentar();
       cargarInscripciones();
     } catch (e) {
       setAviso({ tipo: 'error', texto: mensajeDeError(e, 'No se pudo completar la inscripción.') });
     }
   }
+
+  async function compartir() {
+  if (!clase) return; // sin clase cargada no hay nada que compartir
+  const datos = {
+    title: clase.nombre, // el título que ve quien recibe
+    text: `${clase.nombre} en Gimnasio Titanes · ${clase.duracionMin} min`, // el mensaje que acompaña
+    url: window.location.href, // el enlace a esta misma clase
+  };
+  if (navigator.share) {
+    // Existe en celulares; sólo funciona en HTTPS o localhost y dentro de un clic
+    try {
+      await navigator.share(datos);
+    } catch {
+      // AbortError: el usuario cerró la hoja sin elegir; no es un error
+    }
+  } else {
+    // Plan B para la PC: copiar al portapapeles y avisar con el mismo aviso de la Práctica 17
+    await navigator.clipboard.writeText(datos.url);
+    setAviso({ tipo: 'exito', texto: 'Enlace copiado. Pégalo donde quieras compartirlo.' });
+  }
+}
 
   if (cargando) return <Cargando />;
   if (error || !clase) return <MensajeError mensaje={error ?? 'No existe esa clase.'} onReintentar={reintentar} />;
@@ -54,7 +76,11 @@ export default function PaginaClase() {
           <span className={`etiqueta etiqueta--${clase.categoria}`}>{clase.categoria}</span>
           <h1>{clase.nombre}</h1>
           <p className="pagina__bajada">{clase.descripcion} · {clase.duracionMin} min</p>
-
+          <p>
+            <button className="boton boton--secundario boton--chico" onClick={compartir}>
+              Compartir
+            </button>
+          </p>
           <h2>Horarios</h2>
           {aviso && <p className={`aviso aviso--${aviso.tipo}`}>{aviso.texto}</p>}
           <ul className="horarios">

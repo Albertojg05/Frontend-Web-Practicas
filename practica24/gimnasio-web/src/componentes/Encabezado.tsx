@@ -1,12 +1,15 @@
 import { Link, NavLink } from 'react-router';
 import { useSesion } from '../sesion/SesionContext.tsx';
 import { useInscripciones } from '../estado/inscripciones.ts';
+import { useInstalar } from '../hooks/useInstalar.ts';
+
 
 function claseEnlace({ isActive }: { isActive: boolean }) {
   return isActive ? 'barra__enlace barra__enlace--activo' : 'barra__enlace';
 }
 
 export function Encabezado() {
+  const { puedeInstalar, instalar } = useInstalar();
   const { usuario, salir } = useSesion();
   const total = useInscripciones((estado) => estado.lista.length);
 
@@ -31,6 +34,11 @@ export function Encabezado() {
         </nav>
 
         <div className="barra__sesion">
+          {puedeInstalar && (
+            <button className="boton boton--secundario boton--chico" onClick={instalar}>
+              Instalar app
+            </button>
+          )}
           {usuario ? (
             <>
               <span className="barra__usuario">Hola, {usuario.nombre}</span>
