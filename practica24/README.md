@@ -1,6 +1,6 @@
 # Frontend-Web-Practicas
 
-## PRACTICA 23 - El Gimnasio Instalable, PWA
+## PRACTICA 24 - El Gimnasio Instalable, PWA
 
 #### 1. ¿cuáles son los tres requisitos de una PWA y qué hace cada uno?
 - HTTPS (o localhost): asegura la conexión para permitir la instalación y el Service Worker.
